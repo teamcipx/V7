@@ -3,10 +3,12 @@
 
 <!-- HTML to Image Library -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<!-- Signature Font -->
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
 
 <style>
     /* ==========================================
-       PURE DARK THEME
+       PURE DARK THEME & ANIMATIONS
     ========================================== */
     body { background-color: #000000 !important; color: #ffffff !important; }
     .fade-in-up { animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(15px); }
@@ -19,40 +21,73 @@
     .dark-input:focus { border-color: #555555; background: #000000; }
     .input-icon { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: #666666; font-size: 14px; }
 
-    /* ==========================================
-       CERTIFICATE CARD UI (Image Target)
-    ========================================== */
-    .certificate-wrapper {
-        width: 100%; max-width: 600px; margin: 0 auto;
-        background: #0A0A0A; border: 1px solid #1C1C1E; border-radius: 24px;
-        padding: 30px; position: relative; overflow: hidden;
-        /* Using standard fonts to ensure it renders correctly in image */
-        font-family: 'Arial', sans-serif; 
-    }
-    
-    /* Watermark Logo Background */
-    .cert-watermark {
-        position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-15deg);
-        font-size: 150px; color: rgba(255,255,255,0.02); pointer-events: none; z-index: 0;
-    }
-
-    .cert-content { position: relative; z-index: 10; }
-
-    /* Dynamic Theme Classes */
-    .theme-green .cert-border { border-left: 6px solid #32D74B; }
-    .theme-green .status-icon { color: #32D74B; }
-    .theme-green .msg-box { background: rgba(50, 215, 75, 0.1); border: 1px solid rgba(50, 215, 75, 0.2); color: #32D74B; }
-
-    .theme-red .cert-border { border-left: 6px solid #FF453A; }
-    .theme-red .status-icon { color: #FF453A; }
-    .theme-red .msg-box { background: rgba(255, 69, 58, 0.1); border: 1px solid rgba(255, 69, 58, 0.2); color: #FF453A; }
-
     /* Buttons */
     .btn-white {
         background: #ffffff; color: #000000; padding: 14px 20px; border-radius: 12px; font-weight: 800;
         font-size: 12px; text-transform: uppercase; transition: all 0.2s ease; cursor: pointer;
     }
     .btn-white:active { transform: scale(0.96); }
+
+    /* ==========================================
+       🌟 PREMIUM CERTIFICATE CARD UI 🌟
+    ========================================== */
+    .certificate-wrapper {
+        width: 100%; max-width: 550px; margin: 0 auto;
+        background: #050505;
+        border-radius: 20px;
+        padding: 8px; /* Outer gold/silver border space */
+        position: relative; overflow: hidden;
+        box-shadow: 0 30px 60px rgba(0,0,0,0.8);
+        font-family: 'Inter', sans-serif; 
+    }
+    
+    .certificate-inner {
+        background: #0A0A0A;
+        border-radius: 16px;
+        padding: 32px;
+        position: relative;
+        height: 100%;
+        background-image: 
+            linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+        background-size: 20px 20px;
+    }
+
+    /* Watermark / Seal in Background */
+    .cert-seal-bg {
+        position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-15deg);
+        font-size: 200px; color: rgba(255,255,255,0.015); pointer-events: none; z-index: 0;
+    }
+
+    .cert-content { position: relative; z-index: 10; }
+
+    /* User Profile Pic */
+    .cert-avatar {
+        width: 64px; height: 64px; border-radius: 50%; object-fit: cover;
+        border: 2px solid #ffffff; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    }
+    .cert-avatar-fallback {
+        width: 64px; height: 64px; border-radius: 50%; background: #1C1C1E; color: #fff;
+        display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900;
+        border: 2px solid #ffffff;
+    }
+
+    /* Signature Font */
+    .signature-text {
+        font-family: 'Dancing Script', cursive;
+        font-size: 24px; color: #ffffff; letter-spacing: 1px;
+    }
+
+    /* 🟢 Theme Classes (Green / Red) 🔴 */
+    .theme-green { background: linear-gradient(135deg, #111111, #06402B); }
+    .theme-green .status-badge { background: #06402B; color: #32D74B; border: 1px solid #0A6C48; }
+    .theme-green .msg-box { border-left: 4px solid #32D74B; background: linear-gradient(90deg, rgba(50, 215, 75, 0.1), transparent); }
+    .theme-green .cert-avatar { border-color: #32D74B; }
+
+    .theme-red { background: linear-gradient(135deg, #111111, #4A0000); }
+    .theme-red .status-badge { background: #4A0000; color: #FF453A; border: 1px solid #7A0000; }
+    .theme-red .msg-box { border-left: 4px solid #FF453A; background: linear-gradient(90deg, rgba(255, 69, 58, 0.1), transparent); }
+    .theme-red .cert-avatar { border-color: #FF453A; }
 </style>
 
 <div class="max-w-4xl mx-auto space-y-8 fade-in-up pb-24 pt-4 px-2">
@@ -60,7 +95,7 @@
     <!-- 1. HEADER & SEARCH -->
     <div class="bg-[#111111] p-6 rounded-[32px] border border-[#222222] relative overflow-hidden shadow-2xl">
         <h2 class="text-xl font-black text-white mb-5 flex items-center gap-2">
-            <i class="fa-solid fa-file-invoice text-[#888]"></i> Audit Report Generator
+            <i class="fa-solid fa-file-certificate text-[#888]"></i> Audit Certificate Generator
         </h2>
         <form method="POST" action="/admin/audit-maker" class="flex flex-col sm:flex-row gap-3">
             <div class="relative w-full">
@@ -76,87 +111,109 @@
     {% if user %}
     <!-- 2. CONTROLS (Green / Red Toggle) -->
     <div class="flex justify-center gap-4 mb-6">
-        <button onclick="setTheme('green')" class="bg-[#111] border border-[#222] text-white px-5 py-2 rounded-xl text-xs font-bold hover:border-[#32D74B] transition flex items-center gap-2">
-            <span class="w-3 h-3 rounded-full bg-[#32D74B]"></span> Approved (Green)
+        <button onclick="setTheme('green')" class="bg-[#111] border border-[#222] text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:border-[#32D74B] transition flex items-center gap-2 shadow-sm">
+            <span class="w-3 h-3 rounded-full bg-[#32D74B] shadow-[0_0_10px_#32D74B]"></span> Verified
         </button>
-        <button onclick="setTheme('red')" class="bg-[#111] border border-[#222] text-white px-5 py-2 rounded-xl text-xs font-bold hover:border-[#FF453A] transition flex items-center gap-2">
-            <span class="w-3 h-3 rounded-full bg-[#FF453A]"></span> Issue (Red)
+        <button onclick="setTheme('red')" class="bg-[#111] border border-[#222] text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:border-[#FF453A] transition flex items-center gap-2 shadow-sm">
+            <span class="w-3 h-3 rounded-full bg-[#FF453A] shadow-[0_0_10px_#FF453A]"></span> Issue
         </button>
     </div>
 
-    <!-- 3. THE CERTIFICATE (This div converts to Image) -->
-    <div id="captureArea" class="certificate-wrapper theme-green cert-border">
-        <i class="fa-solid fa-shield-check cert-watermark"></i>
-        
-        <div class="cert-content">
+    <!-- ==========================================
+         3. THE DIGITAL CERTIFICATE CARD
+    ========================================== -->
+    <div id="captureArea" class="certificate-wrapper theme-green">
+        <div class="certificate-inner">
             
-            <!-- Logo & Header -->
-            <div class="flex justify-between items-center mb-6 border-b border-[#222] pb-4">
-                <div class="flex items-center gap-2">
-                    <div class="h-10 w-10 bg-white text-black rounded-[12px] flex items-center justify-center text-xl font-black">
-                        <i class="fa-solid fa-bangladeshi-taka-sign"></i>
+            <i class="fa-solid fa-shield-check cert-seal-bg"></i>
+            
+            <div class="cert-content">
+                
+                <!-- Card Header -->
+                <div class="flex justify-between items-center mb-8 border-b border-[#222222] pb-5">
+                    <div class="flex items-center gap-3">
+                        <div class="h-10 w-10 bg-white text-black rounded-xl flex items-center justify-center text-2xl font-black">
+                            <i class="fa-solid fa-bangladeshi-taka-sign"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-black tracking-tight text-white leading-none">PayLix</h1>
+                            <p class="text-[8px] text-[#888888] tracking-[0.2em] uppercase font-bold mt-1">Official Audit Report</p>
+                        </div>
                     </div>
-                    <span class="text-xl font-black tracking-tight text-white">PayLix<br><span class="text-[9px] text-[#888] tracking-widest uppercase">Official Network</span></span>
-                </div>
-                <div class="text-right">
-                    <p class="text-[10px] text-[#666] uppercase tracking-widest font-bold">Audit Status</p>
-                    <div class="flex items-center gap-1.5 justify-end">
-                        <i class="fa-solid fa-circle-check status-icon text-sm" id="iconStatus"></i>
-                        <span class="text-sm font-black text-white uppercase tracking-widest" id="textStatus">Verified</span>
+                    
+                    <!-- Dynamic Stamp -->
+                    <div class="status-badge px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow-lg">
+                        <i class="fa-solid fa-circle-check" id="iconStatus"></i>
+                        <span class="text-[10px] font-black uppercase tracking-widest" id="textStatus">Verified</span>
                     </div>
                 </div>
-            </div>
 
-            <!-- User Info -->
-            <div class="mb-5">
-                <p class="text-[10px] text-[#666] uppercase tracking-widest mb-1 font-bold">Account Information</p>
-                <h2 class="text-2xl font-black text-white tracking-tight leading-none mb-1">{{ user.full_name or 'User' }}</h2>
-                <p class="text-xs text-[#888] font-mono">UID: {{ user.referral_code }}</p>
-            </div>
-
-            <!-- Custom Message Box -->
-            <div class="msg-box p-4 rounded-2xl mb-6">
-                <p id="auditMessage" class="text-sm font-bold leading-relaxed">
-                    আপনার Odit Submitted Done, আপনি ২৪ ঘন্টার মধ্যে পেমেন্ট পেয়ে যাবেন!
-                </p>
-            </div>
-
-            <!-- Withdrawal Details (If Exists) -->
-            {% if withdraw %}
-            <div class="bg-[#111] border border-[#222] p-4 rounded-2xl mb-6 flex justify-between items-center">
-                <div>
-                    <p class="text-[9px] text-[#666] uppercase tracking-widest font-bold mb-1">Payout Request</p>
-                    <p class="text-sm font-bold text-white">{{ withdraw.method }} <span class="text-[#888] font-mono text-xs">| {{ withdraw.number }}</span></p>
+                <!-- User Profile Row -->
+                <div class="flex items-center gap-4 mb-6">
+                    {% if user.profile_pic %}
+                        <img src="{{ user.profile_pic }}" crossorigin="anonymous" class="cert-avatar">
+                    {% else %}
+                        <div class="cert-avatar-fallback">{{ user.email[0] | upper }}</div>
+                    {% endif %}
+                    
+                    <div>
+                        <p class="text-[9px] text-[#666] uppercase tracking-widest font-bold mb-0.5">Account Information</p>
+                        <h2 class="text-2xl font-black text-white tracking-tight leading-none mb-1">{{ user.full_name or 'PayLix User' }}</h2>
+                        <p class="text-[11px] text-[#888] font-mono">UID: {{ user.referral_code }}</p>
+                    </div>
                 </div>
-                <div class="text-right">
-                    <p class="text-[9px] text-[#666] uppercase tracking-widest font-bold mb-1">Amount</p>
-                    <p class="text-lg font-black text-white font-mono">৳{{ withdraw.amount }}</p>
-                </div>
-            </div>
-            {% endif %}
 
-            <!-- Footer / Issuer -->
-            <div class="flex justify-between items-end border-t border-[#222] pt-4">
-                <div>
-                    <p class="text-[9px] text-[#666] uppercase tracking-widest font-bold mb-0.5">Date</p>
-                    <p class="text-xs text-white font-mono font-bold">{{ date }}</p>
+                <!-- Custom Message Box -->
+                <div class="msg-box p-5 rounded-r-2xl mb-8">
+                    <p id="auditMessage" class="text-sm font-bold text-white leading-relaxed">
+                        আপনার Odit Submitted Done, আপনি ২৪ ঘন্টার মধ্যে পেমেন্ট পেয়ে যাবেন!
+                    </p>
                 </div>
-                <div class="text-right">
-                    <p class="text-[9px] text-[#666] uppercase tracking-widest font-bold mb-0.5">Issued By</p>
-                    <p class="text-xs text-white font-bold">{{ issuer }}</p>
-                    <p class="text-[8px] text-[#555] font-mono mt-0.5">Authorized Signature</p>
-                </div>
-            </div>
 
+                <!-- Withdrawal Details (If Exists) -->
+                {% if withdraw %}
+                <div class="bg-[#050505] border border-[#222222] p-5 rounded-[20px] mb-8 flex justify-between items-center">
+                    <div>
+                        <p class="text-[9px] text-[#666] uppercase tracking-[0.1em] font-bold mb-1">Payout Request</p>
+                        <p class="text-sm font-bold text-white uppercase tracking-wider">{{ withdraw.method }} <span class="text-[#555] font-mono text-xs mx-1">|</span> <span class="text-[#AAA] font-mono tracking-widest">{{ withdraw.number }}</span></p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[9px] text-[#666] uppercase tracking-[0.1em] font-bold mb-1">Amount</p>
+                        <p class="text-xl font-black text-white font-mono leading-none">৳{{ withdraw.amount }}</p>
+                    </div>
+                </div>
+                {% else %}
+                <div class="bg-[#050505] border border-[#222222] p-5 rounded-[20px] mb-8 text-center">
+                    <p class="text-[10px] text-[#666] uppercase tracking-widest font-bold">No Recent Withdrawals Found</p>
+                </div>
+                {% endif %}
+
+                <!-- Footer / Issuer Signature -->
+                <div class="flex justify-between items-end border-t border-[#222222] pt-5">
+                    <div>
+                        <p class="text-[8px] text-[#666] uppercase tracking-widest font-bold mb-1">Date Issued</p>
+                        <p class="text-xs text-[#E5E5E5] font-mono font-bold">{{ date }}</p>
+                    </div>
+                    
+                    <div class="text-right flex flex-col items-end">
+                        <p class="text-[8px] text-[#666] uppercase tracking-widest font-bold mb-0.5">Authorized By</p>
+                        <!-- Beautiful Cursive Signature -->
+                        <div class="signature-text">{{ issuer }}</div>
+                        <div class="w-full h-px bg-[#333] mt-1 mb-1"></div>
+                        <p class="text-[7px] text-[#555] font-mono uppercase tracking-widest">PayLix Administration</p>
+                    </div>
+                </div>
+
+            </div>
         </div>
     </div>
 
     <!-- 4. DOWNLOAD BUTTON -->
-    <div class="text-center mt-6">
-        <button onclick="downloadCard()" class="btn-white inline-flex px-10 py-4 text-sm shadow-xl shadow-white/10">
-            <i class="fa-solid fa-download"></i> Download Image
+    <div class="text-center mt-8">
+        <button onclick="downloadCard()" class="btn-white inline-flex px-10 py-4 shadow-[0_10px_30px_rgba(255,255,255,0.1)]">
+            <i class="fa-solid fa-download text-lg"></i> Download Certificate
         </button>
-        <p class="text-[10px] text-[#666] mt-3 uppercase tracking-widest">Share this on Telegram/Facebook</p>
+        <p class="text-[10px] text-[#666] mt-3 uppercase tracking-widest font-bold"><i class="fa-solid fa-share-nodes"></i> Share with user</p>
     </div>
     {% endif %}
 
@@ -172,14 +229,14 @@
         const msg = document.getElementById('auditMessage');
 
         if (color === 'green') {
-            card.className = "certificate-wrapper theme-green cert-border";
-            icon.className = "fa-solid fa-circle-check status-icon text-sm";
+            card.className = "certificate-wrapper theme-green";
+            icon.className = "fa-solid fa-circle-check";
             text.innerText = "Verified";
             msg.innerText = "আপনার Odit Submitted Done, আপনি ২৪ ঘন্টার মধ্যে পেমেন্ট পেয়ে যাবেন!";
         } else if (color === 'red') {
-            card.className = "certificate-wrapper theme-red cert-border";
-            icon.className = "fa-solid fa-triangle-exclamation status-icon text-sm";
-            text.innerText = "Action Required";
+            card.className = "certificate-wrapper theme-red";
+            icon.className = "fa-solid fa-triangle-exclamation";
+            text.innerText = "Issue Found";
             msg.innerText = "আপনার একাউন্ট অডিটে সমস্যা পাওয়া গেছে। দয়া করে এডমিনের সাথে যোগাযোগ করুন।";
         }
     }
@@ -188,19 +245,33 @@
     function downloadCard() {
         const captureArea = document.getElementById('captureArea');
         
-        // Hide scrollbars and margins temporarily to get a clean shot
+        // Hide scrollbars temporarily for clean shot
         window.scrollTo(0,0);
         
+        // Change button state
+        const btn = event.currentTarget;
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Processing...';
+        
         html2canvas(captureArea, {
-            scale: 3, // High resolution (3x)
-            backgroundColor: "#0A0A0A", // Match the dark background
-            useCORS: true // Handle external fonts/icons
+            scale: 3, // High resolution
+            backgroundColor: "#050505", 
+            useCORS: true, // Crucial for loading Profile Pic
+            allowTaint: true
         }).then(canvas => {
             // Create Download Link
             let link = document.createElement('a');
             link.download = 'PayLix_Audit_{{ user.referral_code if user else "Report" }}.png';
             link.href = canvas.toDataURL("image/png");
             link.click();
+            
+            // Restore button
+            btn.innerHTML = '<i class="fa-solid fa-check text-green-600"></i> Downloaded!';
+            setTimeout(() => btn.innerHTML = originalText, 2000);
+        }).catch(err => {
+            console.error(err);
+            alert("Image generation failed. Ensure profile pic link is valid.");
+            btn.innerHTML = originalText;
         });
     }
 </script>
