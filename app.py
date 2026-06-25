@@ -352,6 +352,51 @@ def index():
 
 
 # ==========================================
+# ADMIN: AUDIT CERTIFICATE MAKER (IMAGE GENERATOR)
+# ==========================================
+@app.route('/admin/audit-maker', methods=['GET', 'POST'])
+@login_required
+@admin_required
+def audit_maker():
+    import random
+    from datetime import datetime, timezone, timedelta
+    
+    target_user = None
+    latest_withdraw = None
+    
+    # Random Issuer Selection
+    issuers = ['Himu (Main Admin)', 'Huzaifa Islam', 'Ryan', 'Tamanna Sultana']
+    issuer = random.choice(issuers)
+    
+    # Today's Date
+    bd_time = datetime.now(timezone.utc) + timedelta(hours=6)
+    today_str = bd_time.strftime('%d %b, %Y')
+
+    if request.method == 'POST':
+        uid = request.form.get('uid', '').strip()
+        
+        if uid:
+            try:
+                # Find User by UID (referral_code)
+                user_res = supabase.table('profiles').select('*').eq('referral_code', uid).execute()
+                
+                if user_res.data:
+                    target_user = user_res.data[0]
+                    
+                    # Fetch latest withdrawal (If exists)
+                    with_res = supabase.table('withdrawals').select('method, number, amount').eq('user_id', target_user['id']).order('created_at', desc=True).limit(1).execute()
+                    
+                    if with_res.data:
+                        latest_withdraw = with_res.data[0]
+                else:
+                    flash("❌ এই UID এর কোনো ইউজার পাওয়া যায়নি!", "error")
+            except Exception as e:
+                flash(f"Error: {e}", "error")
+
+    return render_template('certificate_maker.html', user=target_user, withdraw=latest_withdraw, issuer=issuer, date=today_str)
+    
+
+# ==========================================
 # ⭐ REVIEW & RATING SYSTEM (Shadow Ban Logic)
 # ==========================================
 @app.route('/reviews', methods=['GET', 'POST'])
