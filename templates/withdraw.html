@@ -24,7 +24,6 @@
         border-radius: 50%; pointer-events: none;
     }
     
-    /* Checked Card State */
     input[type="radio"]:checked + .wallet-card {
         border-color: #ffffff; background: #111111;
         box-shadow: 0 10px 30px rgba(255, 255, 255, 0.05);
@@ -54,23 +53,89 @@
     }
     .amount-field::placeholder { color: #222222; }
 
-    /* Security Nodes (Checklist) */
-    .sec-node {
-        display: flex; align-items: center; justify-content: space-between;
-        padding: 16px; background: #050505; border: 1px solid #161616;
-        border-radius: 16px; margin-bottom: 8px; transition: all 0.3s;
+    /* Quick Pills */
+    .quick-pill {
+        background: #0A0A0A; border: 1px solid #222222; color: #888888;
+        padding: 8px 20px; border-radius: 99px; font-size: 12px; font-weight: 800; font-family: monospace;
+        transition: all 0.2s; cursor: pointer;
     }
-    .sec-node.passed { border-color: #333333; }
-    .sec-node.failed { border-color: #330000; background: #0A0000; }
+    .quick-pill:hover, .quick-pill:active { background: #ffffff; color: #000000; border-color: #ffffff; transform: scale(1.05); }
 
-    /* Submit Button */
-    .btn-white {
-        background: #ffffff; color: #000000; width: 100%; padding: 20px;
-        border-radius: 20px; font-weight: 900; font-size: 13px; text-transform: uppercase;
-        letter-spacing: 2px; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; gap: 8px;
+    /* Custom Switcher */
+    .wallet-toggle {
+        display: flex; background: #0A0A0A; border-radius: 99px; padding: 6px;
+        border: 1px solid #1C1C1E; width: max-content; margin: 0 auto 24px; position: relative;
     }
-    .btn-white:active { transform: scale(0.96); background: #e5e5e5; }
-    .btn-white:disabled { background: #111111; color: #444444; cursor: not-allowed; }
+    .wallet-toggle label {
+        padding: 10px 24px; font-size: 11px; font-weight: 800; text-transform: uppercase;
+        letter-spacing: 1px; color: #666666; cursor: pointer; position: relative; z-index: 10;
+        transition: color 0.3s;
+    }
+    .wallet-toggle input:checked + label { color: #000000; }
+    .wallet-toggle input:disabled + label { opacity: 0.3; cursor: not-allowed; }
+    
+    .toggle-slider {
+        position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc(50% - 6px);
+        background: #ffffff; border-radius: 99px; transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 1;
+    }
+    #wallet_vip:checked ~ .toggle-slider { transform: translateX(100%); background: #D4AF37; }
+    #wallet_vip:checked ~ label[for="wallet_main"] { color: #666666; }
+    #wallet_vip:checked + label { color: #000000; }
+
+    /* Destination Row */
+    .dest-row {
+        background: #0A0A0A; border: 1px solid #1C1C1E; border-radius: 20px;
+        padding: 16px 20px; display: flex; align-items: center; justify-content: space-between;
+        margin-bottom: 24px;
+    }
+
+    /* Security Checklist */
+    .checklist-container { background: #050505; border: 1px solid #111111; border-radius: 24px; padding: 24px; margin-bottom: 24px; }
+    .check-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px dashed #1C1C1E; }
+    .check-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .check-status.passed { color: #32D74B; }
+    .check-status.failed { color: #FF453A; }
+
+    /* Massive Action Button */
+    .btn-massive {
+        background: #ffffff; color: #000000; width: 100%; padding: 20px;
+        border-radius: 20px; font-weight: 900; font-size: 14px;
+        text-transform: uppercase; letter-spacing: 2px; transition: all 0.2s ease;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-massive:active { transform: scale(0.96); background: #e5e5e5; }
+    .btn-massive:disabled { background: #111111; color: #333333; cursor: not-allowed; transform: none; }
+
+    /* ==========================================
+       🌟 SUCCESS RECEIPT POPUP (Image Replica) 🌟
+    ========================================== */
+    .receipt-modal {
+        position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px);
+        z-index: 9999; display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .receipt-card {
+        width: 100%; max-width: 360px; background: #ffffff; border-radius: 24px;
+        overflow: hidden; animation: popIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.9) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+    .receipt-header {
+        background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 100%); /* Yellow/Gold from Image */
+        padding: 40px 24px; text-align: center; color: #ffffff; position: relative;
+    }
+    .receipt-check {
+        height: 70px; width: 70px; border: 4px solid #ffffff; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center; font-size: 32px;
+        margin: 0 auto 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .receipt-body { padding: 24px; }
+    .receipt-row {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 14px 0; border-bottom: 1px dashed #E2E8F0;
+    }
+    .receipt-row:last-child { border-bottom: none; }
 </style>
 
 <div class="max-w-md mx-auto space-y-6 fade-in-up pb-10 px-2 mt-4">
@@ -80,77 +145,73 @@
         <a href="/dashboard" class="h-10 w-10 bg-[#111111] rounded-full flex items-center justify-center text-white hover:bg-[#1A1A1A] transition border border-[#1C1C1E]">
             <i class="fa-solid fa-chevron-left text-sm"></i>
         </a>
-        <h2 class="text-sm font-black text-[#888888] uppercase tracking-[0.2em]">Fund Transfer</h2>
+        <h2 class="text-xs font-black text-[#666666] uppercase tracking-[0.3em]">Withdraw Funds</h2>
         <div class="w-10"></div> 
     </div>
 
-    <form method="POST" action="/withdraw" onsubmit="return showLoading(this)">
-
-        <!-- 2. WALLET SELECTION (Horizontal Cards) -->
-        <p class="text-[10px] font-bold text-[#666666] uppercase tracking-widest mb-3 ml-2">1. Select Source Wallet</p>
+    <form id="withdrawForm" onsubmit="handleWithdraw(event)">
         
-        <div class="wallet-card-container mb-8 pl-2">
-            <!-- Main Wallet Card -->
-            <label class="relative block">
-                <input type="radio" name="wallet_type" value="main" class="peer sr-only" checked onchange="updateUI()">
-                <div class="wallet-card">
-                    <div class="check-icon"><i class="fa-solid fa-check"></i></div>
-                    <i class="fa-solid fa-wallet text-[#444] text-2xl mb-4"></i>
-                    <p class="text-[9px] font-black uppercase tracking-widest text-[#888] mb-1">Main Account</p>
-                    <h3 class="text-2xl font-black font-mono text-white tracking-tight">৳{{ user.balance }}</h3>
-                </div>
-            </label>
-
-            <!-- Elite Wallet Card -->
-            <label class="relative block">
-                <input type="radio" name="wallet_type" value="vip" class="peer sr-only" {{ 'disabled' if user.current_level == 0 }} onchange="updateUI()">
-                <div class="wallet-card">
-                    <div class="check-icon"><i class="fa-solid fa-check"></i></div>
-                    <i class="fa-solid fa-crown text-[#444] text-2xl mb-4"></i>
-                    <p class="text-[9px] font-black uppercase tracking-widest text-[#888] mb-1">Elite Account</p>
-                    <h3 class="text-2xl font-black font-mono text-white tracking-tight">৳{{ user.vip_balance or 0 }}</h3>
-                </div>
-            </label>
+        <!-- 2. WALLET TOGGLE -->
+        <div class="wallet-toggle">
+            <input type="radio" name="wallet_type" id="wallet_main" value="main" class="hidden" checked onchange="updateBalanceUI()">
+            <label for="wallet_main">Main Wallet</label>
+            
+            <input type="radio" name="wallet_type" id="wallet_vip" value="vip" class="hidden" {{ 'disabled' if user.current_level == 0 }} onchange="updateBalanceUI()">
+            <label for="wallet_vip">Elite Wallet</label>
+            
+            <div class="toggle-slider"></div>
         </div>
 
-        <!-- 3. DESTINATION INFO -->
-        <div class="bg-[#0A0A0A] border border-[#1C1C1E] rounded-[20px] p-4 flex items-center justify-between mb-8 mx-2">
-            <div>
-                <p class="text-[9px] font-black text-[#666] uppercase tracking-widest mb-1">Destination</p>
-                <div class="flex items-center gap-2">
-                    <h3 class="text-sm font-bold text-white font-mono tracking-widest">{{ user.wallet_number or 'Not Set' }}</h3>
-                    <span class="text-[8px] font-black uppercase tracking-widest text-black bg-white px-1.5 py-0.5 rounded">{{ user.wallet_method or 'None' }}</span>
+        <!-- 3. THE TERMINAL (Amount Input) -->
+        <div class="bg-[#0A0A0A] border border-[#1C1C1E] rounded-[36px] p-8 text-center relative overflow-hidden mb-6">
+            <p class="text-[10px] font-bold text-[#666] uppercase tracking-[0.2em] mb-2">Available Balance</p>
+            <p class="text-sm font-bold text-white font-mono mb-4 bg-[#111] inline-block px-3 py-1 rounded-lg border border-[#222]" id="activeBalanceDisplay">৳{{ user.balance }}</p>
+            
+            <div class="flex items-center justify-center">
+                <span class="text-3xl font-bold text-[#333] mr-1 mb-2">৳</span>
+                <input type="number" name="amount" id="amountInput" required placeholder="0" class="amount-field">
+            </div>
+
+            <div class="flex items-center justify-center gap-2 mt-6 relative z-10">
+                <button type="button" class="quick-pill" onclick="setAmount(270)">270</button>
+                <button type="button" class="quick-pill" onclick="setAmount(500)">500</button>
+                <button type="button" class="quick-pill" onclick="setAmount(1000)">1000</button>
+            </div>
+        </div>
+
+        <!-- 4. DESTINATION ROW -->
+        <div class="dest-row">
+            <div class="flex items-center gap-4">
+                <div class="h-12 w-12 bg-[#111111] rounded-2xl flex items-center justify-center text-white border border-[#222222]">
+                    <i class="fa-solid fa-building-columns"></i>
+                </div>
+                <div>
+                    <p class="text-[9px] font-black text-[#555555] uppercase tracking-widest mb-1">Transfer To</p>
+                    <div class="flex items-center gap-2">
+                        <h3 class="text-sm font-bold text-white font-mono tracking-widest">{{ user.wallet_number or 'Not Set' }}</h3>
+                        <span class="text-[8px] font-black uppercase tracking-widest text-[#000] bg-white px-1.5 py-0.5 rounded" id="userMethod">{{ user.wallet_method or 'None' }}</span>
+                    </div>
                 </div>
             </div>
-            <a href="/adm" class="h-8 w-8 bg-[#111] rounded-full flex items-center justify-center text-[#888] hover:text-white transition border border-[#222]">
+            <a href="/adm" class="h-8 w-8 bg-[#111111] rounded-full flex items-center justify-center text-[#888888] hover:text-white transition border border-[#222222]">
                 <i class="fa-solid fa-pen text-[10px]"></i>
             </a>
         </div>
 
-        <!-- 4. AMOUNT INPUT -->
-        <div class="px-4">
-            <p class="text-[10px] font-bold text-[#666] uppercase tracking-widest mb-2 text-center">2. Enter Amount</p>
-            <div class="amount-input-box">
-                <span class="text-3xl font-bold text-[#444] mr-2">৳</span>
-                <input type="number" name="amount" required placeholder="0" class="amount-field">
-            </div>
-        </div>
-
-        <!-- 5. SMART SECURITY NODES -->
-        <div class="px-2 mb-8">
-            <p class="text-[10px] font-bold text-[#666] uppercase tracking-widest mb-3">3. Clearance Check</p>
+        <!-- 5. SMART SECURITY CHECKLIST -->
+        <div class="checklist-container">
+            <h3 class="text-[10px] font-black text-[#888888] uppercase tracking-[0.2em] mb-4">Security Clearance</h3>
 
             {% set is_vip = (user.current_level > 0) %}
             {% set current_bal = user.balance | float %}
             
             {% if is_vip %}
-                <!-- VIP CLEARANCE -->
                 <div class="sec-node passed">
                     <div class="flex items-center gap-3">
                         <i class="fa-solid fa-crown text-[#888] text-lg"></i>
                         <div>
                             <p class="text-[11px] font-bold text-white">Elite Privilege Active</p>
-                            <p class="text-[9px] text-[#666] mt-0.5">No restrictions. Min ৳20.</p>
+                            <p class="text-[9px] text-[#666666] mt-0.5">কোনো শর্ত নেই। মিনিমাম ২০ টাকা।</p>
                         </div>
                     </div>
                     <i class="fa-solid fa-check-circle text-white"></i>
@@ -158,34 +219,29 @@
                 {% set can_withdraw = true %}
 
             {% else %}
-                <!-- FREE USER CLEARANCE -->
-                <!-- Check 1: Referrals -->
-                <div class="sec-node {{ 'passed' if ref_count >= 4 else 'failed' }}">
-                    <div class="flex items-center gap-3">
-                        <i class="fa-solid fa-users text-[#666]"></i>
-                        <span class="text-[11px] font-bold text-white">Active Referrals</span>
+                <div class="space-y-1">
+                    <div class="check-item">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid {{ 'fa-check-circle check-status passed' if ref_count >= 2 else 'fa-circle-xmark check-status failed' }}"></i>
+                            <span class="text-xs font-bold text-[#E5E5E5]">Active Referrals</span>
+                        </div>
+                        <span class="text-[10px] font-mono text-[#888] bg-[#111] px-2 py-0.5 rounded">{{ ref_count }} / 2</span>
                     </div>
-                    <span class="text-[10px] font-mono text-[#888]">{{ ref_count }} / 4</span>
-                </div>
-
-                <!-- Check 2: Account Age -->
-                <div class="sec-node {{ 'passed' if account_hours >= 24 else 'failed' }}">
-                    <div class="flex items-center gap-3">
-                        <i class="fa-solid fa-clock text-[#666]"></i>
-                        <span class="text-[11px] font-bold text-white">Account Age (Hours)</span>
+                    <div class="check-item">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid {{ 'fa-check-circle check-status passed' if account_hours >= 24 else 'fa-circle-xmark check-status failed' }}"></i>
+                            <span class="text-xs font-bold text-[#E5E5E5]">Account Age (24h)</span>
+                        </div>
+                        <span class="text-[10px] font-mono text-[#888] bg-[#111] px-2 py-0.5 rounded">{{ "%.0f"|format(account_hours) if account_hours < 24 else 24 }} / 24</span>
                     </div>
-                    <span class="text-[10px] font-mono text-[#888]">{{ "%.0f"|format(account_hours) if account_hours < 24 else 24 }} / 24</span>
-                </div>
-
-                <!-- Check 3: Minimum Balance -->
-                <div class="sec-node {{ 'passed' if current_bal >= 250 else 'failed' }}">
-                    <div class="flex items-center gap-3">
-                        <i class="fa-solid fa-coins text-[#666]"></i>
-                        <span class="text-[11px] font-bold text-white">Min. Balance</span>
+                    <div class="check-item">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid {{ 'fa-check-circle check-status passed' if current_bal >= 270 else 'fa-circle-xmark check-status failed' }}"></i>
+                            <span class="text-xs font-bold text-[#E5E5E5]">Min. Balance (270৳)</span>
+                        </div>
+                        <span class="text-[10px] font-mono text-[#888] bg-[#111] px-2 py-0.5 rounded">৳{{ current_bal }}/270</span>
                     </div>
-                    <span class="text-[10px] font-mono text-[#888]">৳{{ current_bal }}/250</span>
                 </div>
-
                 {% set can_withdraw = (ref_count >= 2 and account_hours >= 24 and current_bal >= 270) %}
             {% endif %}
         </div>
@@ -193,38 +249,148 @@
         <!-- 6. ACTION BUTTON -->
         <div class="px-2">
             {% if is_vip or can_withdraw %}
-                <button type="submit" id="submitBtn" class="btn-white">
-                    Submit Transfer <i class="fa-solid fa-arrow-right"></i>
+                <button type="submit" id="submitBtn" class="btn-massive">
+                    Initiate Transfer <i class="fa-solid fa-arrow-right"></i>
                 </button>
             {% else %}
-                <button type="button" disabled class="btn-white opacity-50">
-                    <i class="fa-solid fa-lock text-[#555]"></i> Requirements Pending
+                <button type="button" disabled class="btn-massive">
+                    <i class="fa-solid fa-lock text-[#555]"></i> Clearance Denied
                 </button>
             {% endif %}
-            
-            <p class="text-center text-[9px] font-mono font-bold text-[#444] uppercase tracking-widest mt-4">
-                Encrypted Transaction
-            </p>
         </div>
-
     </form>
 </div>
 
+<!-- ==========================================
+     🌟 WITHDRAW SUCCESS POPUP (AIT Replica) 🌟
+========================================== -->
+<div id="successReceiptModal" class="receipt-modal">
+    <div class="receipt-card">
+        
+        <!-- Top Yellow Header -->
+        <div class="receipt-header">
+            <div class="receipt-check"><i class="fa-solid fa-check"></i></div>
+            <h2 class="text-[15px] font-black tracking-wide mb-1.5">আপনার উইথড্র রিকোয়েস্ট টি সফল হয়েছে</h2>
+            <p class="text-[10px] text-white/80 font-medium">PayLix এর সাথে থাকার জন্য ধন্যবাদ, নিশ্চিন্তে আয় করুন।</p>
+        </div>
+
+        <!-- Bottom White Body -->
+        <div class="receipt-body">
+            <div class="receipt-row">
+                <span class="text-xs text-[#555555] font-bold">উইথড্র এর পরিমাণ</span>
+                <span class="text-sm font-black text-black font-mono" id="receiptAmount">৳0</span>
+            </div>
+            <div class="receipt-row">
+                <span class="text-xs text-[#555555] font-bold">উইথড্র এর ধরণ</span>
+                <span class="text-sm font-black text-black font-mono" id="receiptMethod">METHOD</span>
+            </div>
+            <div class="receipt-row">
+                <span class="text-xs text-[#555555] font-bold">ট্রানজেকশন আইডি</span>
+                <span class="text-sm font-black text-black font-mono uppercase" id="receiptTrx">PLX-0000000000</span>
+            </div>
+            <div class="receipt-row">
+                <span class="text-xs text-[#555555] font-bold">তারিখ এবং সময়</span>
+                <span class="text-xs font-black text-black font-mono" id="receiptDate">0000-00-00 00:00:00</span>
+            </div>
+
+            <!-- Footer Logo -->
+            <div class="text-center pt-6 mt-2">
+                <h2 class="text-2xl font-black text-[#111111] flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-bangladeshi-taka-sign text-[#F59E0B]"></i> PayLix
+                </h2>
+                <p class="text-[9px] uppercase tracking-widest text-[#888888] font-bold mt-1">Official Earning Network</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==========================================
+     JAVASCRIPT LOGIC (Smart AJAX Submission)
+========================================== -->
 <script>
-    function updateUI() {
-        // Just for visual effect on change
+    const mainBal = "{{ user.balance }}";
+    const vipBal = "{{ user.vip_balance or 0 }}";
+
+    function updateBalanceUI() {
+        const isMain = document.getElementById('wallet_main').checked;
+        const display = document.getElementById('activeBalanceDisplay');
+        const hiddenInput = document.getElementById('hiddenWalletType');
+        
+        if(isMain) {
+            display.innerText = "৳" + mainBal;
+            display.className = "text-sm font-bold text-white font-mono mb-4 bg-[#111] inline-block px-3 py-1 rounded-lg border border-[#222]";
+            hiddenInput.value = "main";
+        } else {
+            display.innerText = "৳" + vipBal;
+            display.className = "text-sm font-bold text-[#000] font-mono mb-4 bg-[#D4AF37] inline-block px-3 py-1 rounded-lg border border-[#D4AF37]";
+            hiddenInput.value = "vip";
+        }
     }
 
-    function showLoading(form) {
-        if (form.checkValidity()) {
-            const btn = document.getElementById('submitBtn');
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-lg"></i>';
-            btn.style.background = "#222222";
-            btn.style.color = "#ffffff";
-            return true;
+    function setAmount(val) {
+        const input = document.getElementById('amountInput');
+        input.value = val;
+        input.style.transform = 'scale(1.1)';
+        setTimeout(() => input.style.transform = 'scale(1)', 150);
+    }
+
+    // 🚀 Background Submission to Show Popup without Backend edits
+    async function handleWithdraw(event) {
+        event.preventDefault(); // Prevent standard page reload
+        
+        const form = event.target;
+        const btn = document.getElementById('submitBtn');
+        const amount = document.getElementById('amountInput').value;
+        const method = document.getElementById('userMethod').innerText;
+
+        // UI Loading State
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-xl"></i>';
+        btn.style.background = "#222222";
+        btn.style.color = "#ffffff";
+
+        try {
+            const formData = new FormData(form);
+            // Submit form to backend
+            const response = await fetch('/withdraw', {
+                method: 'POST',
+                body: formData,
+                redirect: 'follow'
+            });
+
+            // If the backend redirected to /history, it means SUCCESS!
+            if (response.url.includes('/history')) {
+                // Prepare the Popup Data
+                const randomTrx = 'PLX-' + Math.floor(1000000000 + Math.random() * 9000000000);
+                
+                // Get Current BD Time formatting
+                const now = new Date();
+                const year = now.getFullYear();
+                const month = String(now.getMonth() + 1).padStart(2, '0');
+                const day = String(now.getDate()).padStart(2, '0');
+                const time = now.toTimeString().split(' ')[0];
+                const dateStr = `${year}-${month}-${day} ${time}`;
+
+                document.getElementById('receiptAmount').innerText = '৳' + amount;
+                document.getElementById('receiptMethod').innerText = method;
+                document.getElementById('receiptTrx').innerText = randomTrx;
+                document.getElementById('receiptDate').innerText = dateStr;
+
+                // Show Popup
+                document.getElementById('successReceiptModal').style.display = 'flex';
+
+                // Redirect to history after 5 seconds
+                setTimeout(() => {
+                    window.location.href = '/history';
+                }, 5000);
+
+            } else {
+                // If failed (e.g. backend error flashed), submit normally to show error
+                form.submit();
+            }
+        } catch (error) {
+            form.submit(); // Fallback
         }
-        return false;
     }
 </script>
 
