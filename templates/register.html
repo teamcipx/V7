@@ -48,8 +48,8 @@
     
     <div class="w-full max-w-sm auth-card p-8 sm:p-10 fade-in-up">
 
-        <!-- Header -->
-        <div class="mb-8 text-center">
+        <!-- 1. Header -->
+        <div class="mb-6 text-center">
             <div class="h-12 w-12 bg-[#111111] text-white rounded-2xl flex items-center justify-center text-xl mx-auto mb-4 border border-[#222222]">
                 <i class="fa-solid fa-user-plus"></i>
             </div>
@@ -57,14 +57,18 @@
             <p class="text-[11px] text-[#888888] font-medium">নিরাপদ এবং ভেরিফাইড সিস্টেমে যুক্ত হোন</p>
         </div>
 
-        <!-- Security Warning -->
-        <div class="bg-[#111111] border border-[#222222] p-3 mb-6 rounded-xl text-center">
-            <p class="text-[9px] text-[#AAAAAA] font-bold leading-relaxed uppercase tracking-wider">
-                <i class="fa-solid fa-shield-halved text-white mr-1"></i> ১টি ডিভাইসে ১টির বেশি একাউন্ট নিষিদ্ধ
+        <!-- 2. SPECIAL UPDATE BANNER -->
+        <div class="bg-[#111111] border border-[#222222] p-4 mb-6 rounded-2xl relative overflow-hidden shadow-inner">
+            <div class="absolute left-0 top-0 bottom-0 w-1 bg-white"></div>
+            <h3 class="text-xs font-black text-white mb-1.5 flex items-center gap-1.5">
+                <i class="fa-solid fa-bullhorn text-[#AAAAAA]"></i> স্পেশাল আপডেট
+            </h3>
+            <p class="text-[10px] text-[#888888] font-medium leading-relaxed">
+                রেফার অফ করে দিলাম, <b class="text-white">রেফার ছাড়াই টাকা তোলা যাবে</b>। আমাদের পর্যাপ্ত মেম্বার হয়ে গেছে সবাইকে পর্যাপ্ত টাস্ক দেওয়া যাচ্ছে না! তাই এমন সিদ্ধান্ত, সবার Withdraw Running!
             </p>
         </div>
 
-        <!-- Register Form -->
+        <!-- 3. Register Form -->
         <form id="registerForm" method="POST" action="/register">
             
             <input type="hidden" name="ref_code" value="{{ ref_code if ref_code else '' }}">
@@ -100,9 +104,13 @@
             <button type="submit" id="submitBtn" class="btn-white">
                 রেজিস্ট্রেশন সম্পূর্ণ করুন <i class="fa-solid fa-arrow-right"></i>
             </button>
+            
+            <p class="text-[9px] text-[#666666] font-bold leading-relaxed text-center uppercase tracking-wider mt-4">
+                <i class="fa-solid fa-shield-halved text-white mr-1"></i> ১টি ডিভাইসে ১টির বেশি একাউন্ট নিষিদ্ধ
+            </p>
         </form>
 
-        <!-- Footer / Login Link -->
+        <!-- 4. Footer / Login Link -->
         <div class="mt-8 pt-6 border-t border-[#1C1C1E] text-center">
             <p class="text-[11px] font-medium text-[#666666]">
                 ইতিমধ্যে একাউন্ট আছে? 
@@ -156,6 +164,7 @@
             document.getElementById('deviceIdInput').value = fp;
             document.getElementById('registerForm').submit();
         }).catch(function(err) {
+            // Fallback if fingerprint fails
             document.getElementById('registerForm').submit();
         });
     });
