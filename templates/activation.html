@@ -2,201 +2,259 @@
 {% block content %}
 
 <style>
-    .fade-up { animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(20px); }
-    @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+    /* ==========================================
+       PURE DARK THEME & ANIMATIONS
+    ========================================== */
+    body { background-color: #000000 !important; color: #ffffff !important; }
+    .fade-in-up { animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(15px); }
+    @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+
+    /* Dark Input */
+    .input-group { position: relative; }
+    .dark-input {
+        width: 100%; background: #111111; border: 1px solid #222222;
+        color: #ffffff; padding: 16px 16px 16px 46px; border-radius: 16px; outline: none; font-size: 13px; transition: border 0.3s;
+    }
+    .dark-input:focus { border-color: #ffffff; background: #000000; }
+    .dark-input::placeholder { color: #555555; }
     
-    .clean-card {
-        background: #ffffff;
-        border-radius: 32px;
-        border: 1px solid rgba(15, 23, 42, 0.05);
-        box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.05);
+    .input-icon { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: #666666; font-size: 14px; transition: color 0.3s ease; }
+    .dark-input:focus ~ .input-icon { color: #ffffff; }
+
+    /* Custom Payment Cards (Monochrome) */
+    .payment-card {
+        border: 1px solid #222222; background: #111111; border-radius: 16px;
+        transition: all 0.3s ease; cursor: pointer; position: relative; overflow: hidden;
+    }
+    .payment-card:hover { border-color: #444444; background: #1A1A1A; }
+    
+    input[type="radio"]:checked + .payment-card { border-color: #ffffff; background: #ffffff; color: #000000; }
+    input[type="radio"]:checked + .payment-card span { color: #000000; }
+    input[type="radio"]:checked + .payment-card::before {
+        content: '\f00c'; font-family: 'Font Awesome 6 Free'; font-weight: 900;
+        position: absolute; top: 8px; right: 8px; font-size: 12px; color: #000000;
     }
 
-    /* Radio Button Custom Styling */
-    input:checked + .method-card {
-        border-color: #10B981; /* Emerald */
-        background-color: #F0FDF4; /* Emerald 50 */
+    /* Button */
+    .btn-white {
+        background: #ffffff; color: #000000; width: 100%; padding: 18px;
+        border-radius: 16px; font-weight: 800; font-size: 13px; text-transform: uppercase;
+        letter-spacing: 1px; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; gap: 8px;
     }
-    input:checked + .bkash-card { border-color: #E2136E; background-color: #FDF2F8; color: #E2136E; }
-    input:checked + .nagad-card { border-color: #F7931A; background-color: #FFF7ED; color: #F7931A; }
-    input:checked + .rocket-card { border-color: #8C3494; background-color: #FDF4FF; color: #8C3494; }
+    .btn-white:active { transform: scale(0.96); background: #e5e5e5; }
+    .btn-white:disabled { background: #333333; color: #888888; cursor: not-allowed; }
+
+    /* 4-Hour Popup Modal */
+    #activationPopup {
+        background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px);
+        z-index: 9999; opacity: 0; transition: opacity 0.4s ease;
+    }
+    #activationPopup.show { opacity: 1; }
+    .popup-content { transform: scale(0.9) translateY(20px); transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+    #activationPopup.show .popup-content { transform: scale(1) translateY(0); }
 </style>
 
-<div class="max-w-xl mx-auto space-y-6 fade-up pb-32 pt-4 px-2">
-
-    <!-- 1. HEADER SECTION -->
-    <div class="flex items-center justify-between mb-2">
-        <a href="/dashboard" class="h-10 w-10 bg-white rounded-full flex items-center justify-center text-slate-600 shadow-sm border border-slate-100 hover:text-[#4F46E5] hover:border-indigo-100 transition">
-            <i class="fa-solid fa-arrow-left"></i>
-        </a>
-        <div class="bg-rose-50 text-rose-600 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest border border-rose-100 shadow-sm flex items-center gap-1.5">
-            <i class="fa-solid fa-lock"></i> Account Locked
-        </div>
-    </div>
-
-    <!-- 2. HERO BANNER -->
-    <div class="relative bg-gradient-to-br from-[#0A2540] to-[#4F46E5] rounded-[32px] p-8 text-white shadow-2xl shadow-indigo-500/20 overflow-hidden text-center">
-        <!-- Decor -->
-        <div class="absolute top-[-20%] right-[-10%] w-48 h-48 bg-emerald-500/20 rounded-full blur-[50px]"></div>
-        <div class="absolute bottom-[-20%] left-[-10%] w-32 h-32 bg-rose-500/20 rounded-full blur-[40px]"></div>
+<!-- ==========================================
+     1. POPUP NOTIFICATION (Auto Loads)
+========================================== -->
+<div id="activationPopup" class="fixed inset-0 hidden items-center justify-center px-4">
+    <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closePopup()"></div>
+    
+    <div class="popup-content bg-[#111111] border border-[#222222] rounded-3xl p-8 w-full max-w-sm relative z-10 shadow-2xl text-center">
+        <button onclick="closePopup()" class="absolute top-4 right-4 h-8 w-8 bg-[#1C1C1E] rounded-full text-[#888] hover:text-white transition flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
         
-        <div class="relative z-10">
-            <div class="h-16 w-16 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4 border border-white/20 shadow-inner">
-                <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+        <div class="h-16 w-16 bg-white text-black rounded-2xl flex items-center justify-center text-2xl mx-auto mb-5 shadow-lg border border-white">
+            <i class="fa-solid fa-bell"></i>
+        </div>
+        
+        <h2 class="text-xl font-black text-white mb-2">নোটিশ দেখুন!</h2>
+        <p class="text-[13px] text-[#AAAAAA] font-medium leading-relaxed mb-8">
+            আপনার একাউন্টটি ব্যবহার করার জন্য অবশ্যই অ্যাক্টিভ (Verify) করতে হবে। কিছু না বুঝলে আমাদের সাপোর্টে মেসেজ দিন।
+        </p>
+        
+        <div class="space-y-3">
+            <a href="https://t.me/Pay_lix" target="_blank" class="block w-full bg-white text-black py-4 rounded-xl font-bold text-xs uppercase tracking-widest active:scale-95 transition shadow-md">
+                <i class="fa-brands fa-telegram mr-1.5"></i> সাপোর্টে মেসেজ দিন
+            </a>
+            <button onclick="closePopup()" class="block w-full bg-[#1C1C1E] border border-[#333] text-white py-4 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-[#222] active:scale-95 transition">
+                একাউন্ট অ্যাক্টিভ করুন
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ==========================================
+     MAIN PAGE CONTENT
+========================================== -->
+<div class="max-w-xl mx-auto space-y-6 fade-in-up pb-10 px-2 mt-4">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-8 px-2">
+        <a href="/dashboard" class="h-10 w-10 bg-[#111111] rounded-full flex items-center justify-center text-white hover:bg-[#1A1A1A] transition border border-[#1C1C1E]">
+            <i class="fa-solid fa-chevron-left text-sm"></i>
+        </a>
+        <h2 class="text-xs font-black text-[#666666] uppercase tracking-[0.3em]">Account Activation</h2>
+        <div class="w-10"></div> 
+    </div>
+
+    <!-- PENDING STATE UI -->
+    {% if request_data and request_data.status == 'pending' %}
+        <div class="bg-[#0A0A0A] border border-[#1C1C1E] p-8 rounded-[32px] text-center shadow-2xl relative overflow-hidden">
+            <div class="h-20 w-20 bg-[#111111] border border-[#222222] text-white rounded-[20px] flex items-center justify-center text-3xl mx-auto mb-6 shadow-sm">
+                <i class="fa-solid fa-shield-halved"></i>
             </div>
-            <h2 class="text-2xl md:text-3xl font-black mb-2 tracking-tight">একাউন্ট অ্যাক্টিভেশন</h2>
-            <p class="text-indigo-100 text-sm font-medium px-4 mb-6">
-                Pay-R প্ল্যাটফর্মে কাজ শুরু করতে এবং পেমেন্ট নিতে আপনার একাউন্টটি ভেরিফাই করুন।
+            <h2 class="text-xl font-black text-white mb-2">রিভিউ চলছে</h2>
+            <p class="text-xs text-[#888888] font-medium leading-relaxed mb-6">
+                আপনার রিকোয়েস্টটি অ্যাডমিন প্যানেলে রিভিউ অবস্থায় আছে। তথ্য সঠিক থাকলে খুব শীঘ্রই আপনার একাউন্ট অ্যাক্টিভ হয়ে যাবে।
             </p>
-            
-            <div class="inline-flex items-center gap-3 bg-white/10 backdrop-blur-md px-6 py-3 rounded-2xl border border-white/20 shadow-lg">
-                <span class="text-xs text-indigo-200 font-bold uppercase tracking-widest">এককালীন ফি:</span>
-                <span class="text-2xl font-black text-emerald-400 font-mono tracking-tight">৳ ৪০</span>
+            <div class="bg-[#111111] border border-[#222222] p-4 rounded-[16px] flex items-center justify-between">
+                <span class="text-[10px] text-[#666] font-bold uppercase tracking-widest">Status</span>
+                <span class="text-[10px] font-black uppercase tracking-widest bg-white text-black px-3 py-1.5 rounded flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-circle-notch fa-spin"></i> Pending
+                </span>
             </div>
         </div>
-    </div>
 
-    <!-- 3. WHY ACTIVATION? (Trust Box) -->
-    <div class="clean-card p-6 md:p-8">
-        <h3 class="font-black text-slate-800 mb-5 flex items-center gap-2 text-sm border-b border-slate-100 pb-3">
-            <i class="fa-solid fa-circle-info text-[#4F46E5]"></i> অ্যাক্টিভেশন কেন প্রয়োজন?
-        </h3>
-        <div class="space-y-4">
-            <div class="flex items-start gap-4">
-                <div class="h-10 w-10 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-robot"></i></div>
-                <div>
-                    <h4 class="font-bold text-slate-700 text-sm">স্প্যাম প্রতিরোধ</h4>
-                    <p class="text-xs text-slate-500 mt-1 leading-relaxed">স্বয়ংক্রিয় বট এবং ফেইক ইউজারদের দূরে রাখতে এটি সাহায্য করে।</p>
+    <!-- ACTIVATION FORM UI -->
+    {% else %}
+        <!-- Lock Banner -->
+        <div class="bg-gradient-to-br from-[#111111] to-[#000000] border border-[#1C1C1E] p-8 rounded-[32px] text-center shadow-2xl relative overflow-hidden mb-6">
+            <i class="fa-solid fa-lock absolute right-4 top-1/2 transform -translate-y-1/2 text-8xl opacity-[0.02] pointer-events-none rotate-12"></i>
+            <div class="relative z-10">
+                <div class="h-16 w-16 bg-white text-black rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4 shadow-lg">
+                    <i class="fa-solid fa-shield-check"></i>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-black mb-2 tracking-tight">একাউন্ট ভেরিফাই করুন</h2>
+                <p class="text-[#888] text-xs font-medium leading-relaxed max-w-sm mx-auto mb-5">
+                    PayLix-এ কাজ শুরু করতে এবং পেমেন্ট নিতে আপনার একাউন্টটি অ্যাক্টিভ (Verify) করা বাধ্যতামূলক।
+                </p>
+                <div class="inline-flex items-center gap-3 bg-[#111] px-5 py-2.5 rounded-[16px] border border-[#222] shadow-sm">
+                    <span class="text-[9px] text-[#666] font-bold uppercase tracking-widest">এককালীন ফি:</span>
+                    <span class="text-lg font-black text-white font-mono tracking-tight">৳ ৪০</span>
                 </div>
             </div>
-            <div class="flex items-start gap-4">
-                <div class="h-10 w-10 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-gem"></i></div>
-                <div>
-                    <h4 class="font-bold text-slate-700 text-sm">ফুল এক্সেস</h4>
-                    <p class="text-xs text-slate-500 mt-1 leading-relaxed">হাই-পেইং জিমেইল টাস্ক এবং অন্যান্য সকল কাজ আনলক হবে।</p>
-                </div>
-            </div>
         </div>
-        <div class="mt-5 bg-amber-50 border border-amber-200/60 p-3 rounded-xl flex items-center gap-3">
-            <i class="fa-solid fa-check-double text-amber-600 text-lg"></i>
-            <p class="text-[10px] text-amber-800 font-bold leading-tight">এটি সম্পূর্ণ এককালীন (One-time) পেমেন্ট। পরবর্তীতে আর কোনো চার্জ কাটা হবে না।</p>
-        </div>
-    </div>
 
-    <!-- 4. PAYMENT INSTRUCTIONS -->
-    <div class="bg-gradient-to-r from-emerald-500 to-teal-500 p-1 rounded-[32px] shadow-lg shadow-emerald-200">
-        <div class="bg-white rounded-[28px] p-6 md:p-8 h-full">
-            <h3 class="font-black text-slate-800 mb-4 flex items-center gap-2 text-sm">
-                <i class="fa-solid fa-paper-plane text-emerald-500"></i> পেমেন্ট নির্দেশনা
+        <!-- Payment Info & Form -->
+        <div class="bg-[#0A0A0A] p-6 sm:p-8 rounded-[28px] border border-[#1C1C1E]">
+            <h3 class="font-bold text-white text-sm mb-4 uppercase tracking-widest flex items-center gap-2">
+                <i class="fa-solid fa-paper-plane text-[#888]"></i> পেমেন্ট নির্দেশনা
             </h3>
-            <p class="text-xs text-slate-600 mb-5 leading-relaxed font-medium">
-                নিচের নাম্বারে <b>৪০ টাকা সেন্ড মানি (Send Money)</b> করুন এবং ট্রানজেকশন আইডি (TrxID) নিচের ফর্মে জমা দিন।
-            </p>
 
-            <div class="bg-slate-50 border border-slate-200 p-4 rounded-2xl flex items-center justify-between group">
+            <!-- Official Number Box -->
+            <div class="bg-[#111] border border-[#222] p-4 rounded-[16px] flex items-center justify-between mb-4">
                 <div>
-                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1">অফিসিয়াল নাম্বার</p>
-                    <p class="text-2xl font-black text-[#0A2540] font-mono tracking-wider select-all" id="payNumber">01912107604</p>
+                    <p class="text-[9px] text-[#666] font-bold uppercase tracking-[0.1em] mb-1">Official Number</p>
+                    <p class="text-xl font-black text-white font-mono tracking-widest select-all" id="payNumber">01912107604</p>
                 </div>
-                <button onclick="copyNumber()" class="h-12 w-12 bg-white border border-slate-200 text-slate-500 rounded-xl shadow-sm hover:bg-emerald-50 hover:border-emerald-200 hover:text-emerald-600 transition flex items-center justify-center text-lg active:scale-95">
-                    <i class="fa-regular fa-copy"></i>
+                <button type="button" onclick="copyAdminNumber(this)" class="h-10 w-10 bg-[#1C1C1E] border border-[#333] rounded-xl text-[#888] hover:text-white transition active:scale-95 flex items-center justify-center flex-shrink-0">
+                    <i class="fa-regular fa-copy text-sm"></i>
                 </button>
             </div>
-        </div>
-    </div>
-
-    <!-- 5. SUBMISSION FORM -->
-    <div class="clean-card p-6 md:p-8 relative overflow-hidden">
-        <div class="absolute top-0 left-0 w-1.5 h-full bg-[#4F46E5]"></div>
-        
-        <h3 class="font-black text-slate-800 mb-6 text-sm">পেমেন্ট ভেরিফিকেশন ফর্ম</h3>
-
-        <form method="POST" action="/activate/submit" class="space-y-5" onsubmit="return disableSubmitBtn(this)">
             
-            <!-- Method Selection -->
-            <div>
-                <label class="block text-[10px] font-black text-slate-400 mb-2 ml-1 uppercase tracking-widest">পেমেন্ট মেথড</label>
-                <div class="grid grid-cols-3 gap-3">
-                    <label class="cursor-pointer">
-                        <input type="radio" name="method" value="bKash" class="peer sr-only" checked>
-                        <div class="method-card bkash-card py-3 border-2 border-slate-100 rounded-xl text-center bg-slate-50 text-slate-500 transition font-bold text-xs uppercase tracking-wider">
-                            bKash
-                        </div>
-                    </label>
-                    <label class="cursor-pointer">
-                        <input type="radio" name="method" value="Nagad" class="peer sr-only">
-                        <div class="method-card nagad-card py-3 border-2 border-slate-100 rounded-xl text-center bg-slate-50 text-slate-500 transition font-bold text-xs uppercase tracking-wider">
-                            Nagad
-                        </div>
-                    </label>
-                    <label class="cursor-pointer">
-                        <input type="radio" name="method" value="Rocket" class="peer sr-only">
-                        <div class="method-card rocket-card py-3 border-2 border-slate-100 rounded-xl text-center bg-slate-50 text-slate-500 transition font-bold text-xs uppercase tracking-wider">
-                            Rocket
-                        </div>
-                    </label>
-                </div>
-            </div>
+            <p class="text-xs text-[#888] font-medium leading-relaxed bg-[#111] p-3 rounded-xl border border-[#222] mb-6">
+                <i class="fa-solid fa-circle-info text-white mr-1"></i> উপরের নম্বরে <b>৪০ টাকা</b> Send Money করুন এবং নিচের ফর্মে তথ্য দিয়ে রিকোয়েস্ট পাঠান।
+            </p>
 
-            <!-- Sender Number -->
-            <div>
-                <label class="block text-[10px] font-black text-slate-400 mb-1.5 ml-1 uppercase tracking-widest">আপনার সেন্ডার নাম্বার</label>
-                <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
-                        <i class="fa-solid fa-phone text-xs"></i>
+            <form method="POST" action="/activate/submit" class="space-y-6" onsubmit="return showLoading(this)">
+                
+                <div>
+                    <label class="block text-[10px] font-bold text-[#666] uppercase tracking-widest mb-3 ml-1">১. পেমেন্ট মেথড</label>
+                    <div class="grid grid-cols-3 gap-3">
+                        <label class="cursor-pointer relative">
+                            <input type="radio" name="method" value="bKash" class="peer sr-only" required>
+                            <div class="payment-card p-3 flex flex-col items-center justify-center"><span class="text-xs font-black text-[#888] uppercase tracking-widest transition-colors">bKash</span></div>
+                        </label>
+                        <label class="cursor-pointer relative">
+                            <input type="radio" name="method" value="Nagad" class="peer sr-only" required>
+                            <div class="payment-card p-3 flex flex-col items-center justify-center"><span class="text-xs font-black text-[#888] uppercase tracking-widest transition-colors">Nagad</span></div>
+                        </label>
+                        <label class="cursor-pointer relative">
+                            <input type="radio" name="method" value="Rocket" class="peer sr-only" required>
+                            <div class="payment-card p-3 flex flex-col items-center justify-center"><span class="text-xs font-black text-[#888] uppercase tracking-widest transition-colors">Rocket</span></div>
+                        </label>
                     </div>
-                    <input type="number" name="sender_number" required placeholder="যে নম্বর থেকে টাকা পাঠিয়েছেন" 
-                           class="w-full pl-10 p-3.5 border border-slate-200 rounded-xl focus:outline-none focus:border-[#4F46E5] focus:ring-4 focus:ring-indigo-500/10 transition text-sm font-bold text-slate-800 bg-slate-50 focus:bg-white font-mono">
                 </div>
-            </div>
 
-            <!-- TrxID -->
-            <div>
-                <label class="block text-[10px] font-black text-slate-400 mb-1.5 ml-1 uppercase tracking-widest">ট্রানজেকশন আইডি (TrxID)</label>
-                <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
-                        <i class="fa-solid fa-hashtag text-xs"></i>
+                <div class="grid sm:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-[10px] font-black text-[#666] uppercase tracking-widest mb-2 ml-1">২. সেন্ডার নাম্বার</label>
+                        <div class="input-group">
+                            <input type="tel" name="sender_number" required pattern="01[3-9][0-9]{8}" placeholder="Sender No" class="dark-input font-mono tracking-widest">
+                            <i class="fa-solid fa-phone input-icon"></i>
+                        </div>
                     </div>
-                    <input type="text" name="trx_id" required placeholder="Example: 9A5K..." 
-                           class="w-full pl-10 p-3.5 border border-slate-200 rounded-xl focus:outline-none focus:border-[#4F46E5] focus:ring-4 focus:ring-indigo-500/10 transition text-sm font-bold text-slate-800 bg-slate-50 focus:bg-white uppercase tracking-widest font-mono">
+                    <div>
+                        <label class="block text-[10px] font-black text-[#666] uppercase tracking-widest mb-2 ml-1">৩. TrxID</label>
+                        <div class="input-group">
+                            <input type="text" name="trx_id" required placeholder="8X7H9F..." class="dark-input font-mono uppercase tracking-[0.15em]">
+                            <i class="fa-solid fa-hashtag input-icon"></i>
+                        </div>
+                    </div>
                 </div>
-            </div>
 
-            <!-- Submit Button -->
-            <button type="submit" id="activateBtn" class="btn-emerald w-full text-white py-4 rounded-xl font-black text-sm uppercase tracking-widest flex items-center justify-center gap-2 mt-4">
-                <span>ভেরিফাই করুন</span>
-                <i class="fa-solid fa-shield-check"></i>
-            </button>
+                <button type="submit" id="submitBtn" class="btn-white mt-4">
+                    <span>ভেরিফাই করুন</span> <i class="fa-solid fa-shield-check"></i>
+                </button>
+            </form>
+        </div>
+    {% endif %}
 
-        </form>
+    <div class="text-center opacity-40 pb-4 pt-2">
+        <p class="text-[9px] font-mono font-bold text-[#888] tracking-widest uppercase flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-lock text-[8px]"></i> Secured Validation Gateway
+        </p>
     </div>
 
 </div>
 
 <!-- Scripts -->
 <script>
-    function copyNumber() {
-        const numberText = document.getElementById("payNumber").innerText;
-        navigator.clipboard.writeText(numberText).then(() => {
-            const btn = event.currentTarget;
+    // Show Popup automatically when page loads
+    document.addEventListener("DOMContentLoaded", () => {
+        // Checking if we are showing the form (not pending state)
+        {% if not request_data or request_data.status != 'pending' %}
+            setTimeout(() => {
+                const popup = document.getElementById('activationPopup');
+                popup.classList.remove('hidden');
+                popup.classList.add('flex');
+                setTimeout(() => popup.classList.add('show'), 10);
+            }, 500);
+        {% endif %}
+    });
+
+    function closePopup() {
+        const popup = document.getElementById('activationPopup');
+        popup.classList.remove('show');
+        setTimeout(() => {
+            popup.classList.add('hidden');
+            popup.classList.remove('flex');
+        }, 400);
+    }
+
+    function copyAdminNumber(btn) {
+        const num = document.getElementById("payNumber").innerText;
+        navigator.clipboard.writeText(num).then(() => {
             const originalHTML = btn.innerHTML;
-            btn.innerHTML = '<i class="fa-solid fa-check text-emerald-600"></i>';
-            btn.classList.add('border-emerald-300', 'bg-emerald-50');
+            btn.innerHTML = '<i class="fa-solid fa-check text-black"></i>';
+            btn.classList.add('bg-white'); btn.classList.remove('bg-[#1C1C1E]', 'text-[#888]');
             setTimeout(() => {
                 btn.innerHTML = originalHTML;
-                btn.classList.remove('border-emerald-300', 'bg-emerald-50');
+                btn.classList.remove('bg-white'); btn.classList.add('bg-[#1C1C1E]', 'text-[#888]');
             }, 2000);
-        }).catch(err => {
-            console.error('Copy failed', err);
         });
     }
 
-    function disableSubmitBtn(form) {
-        const btn = document.getElementById('activateBtn');
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-lg"></i>';
-        btn.classList.add('opacity-80', 'cursor-not-allowed');
-        return true;
+    function showLoading(form) {
+        if (form.checkValidity()) {
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-lg"></i> <span class="tracking-widest">Processing</span>';
+            return true;
+        }
+        return false;
     }
 </script>
 
