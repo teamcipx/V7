@@ -78,7 +78,7 @@ AD_LINKS = [
 VIP_PLANS = {
     1: {'name': 'PayLix Pass', 'price': 100, 'daily_profit': 15, 'days': 15, 'min_withdraw': 200},
     2: {'name': 'Fast Pass', 'price': 200, 'daily_profit': 25, 'days': 19, 'min_withdraw': 200},
-    3: {'name': 'Elite Pass', 'price': 500, 'daily_profit': 40, 'days': 50, 'min_withdraw': 200},
+    3: {'name': 'Elite Pass', 'price': 125, 'daily_profit': 40, 'days': 50, 'min_withdraw': 200},
     4: {'name': 'Pro Pass', 'price': 1000, 'daily_profit': 70, 'days': 60, 'min_withdraw': 200},
     5: {'name': 'Agency Pass', 'price': 5000, 'daily_profit': 370, 'days': 100, 'min_withdraw': 200}
 }
