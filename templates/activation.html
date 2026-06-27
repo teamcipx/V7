@@ -2,14 +2,18 @@
 {% block content %}
 
 <style>
+    /* ==========================================
+       PURE DARK THEME & ANIMATIONS
+    ========================================== */
     body { background-color: #000000 !important; color: #ffffff !important; }
     .fade-in-up { animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(15px); }
     @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
 
+    /* Dark Input */
     .input-group { position: relative; }
     .dark-input {
-        width: 100%; background: #111111; border: 1px solid #222222; color: #ffffff;
-        padding: 16px 16px 16px 46px; border-radius: 16px; outline: none; font-size: 13px; transition: border 0.3s;
+        width: 100%; background: #111111; border: 1px solid #222222;
+        color: #ffffff; padding: 16px 16px 16px 46px; border-radius: 16px; outline: none; font-size: 13px; transition: border 0.3s;
     }
     .dark-input:focus { border-color: #ffffff; background: #000000; }
     .dark-input::placeholder { color: #555555; }
@@ -17,6 +21,7 @@
     .input-icon { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: #666666; font-size: 14px; transition: color 0.3s ease; }
     .dark-input:focus ~ .input-icon { color: #ffffff; }
 
+    /* Custom Payment Cards (Monochrome) */
     .payment-card {
         border: 1px solid #222222; background: #111111; border-radius: 16px;
         transition: all 0.3s ease; cursor: pointer; position: relative; overflow: hidden;
@@ -30,130 +35,184 @@
         position: absolute; top: 8px; right: 8px; font-size: 12px; color: #000000;
     }
 
+    /* Button */
     .btn-white {
         background: #ffffff; color: #000000; width: 100%; padding: 18px;
         border-radius: 16px; font-weight: 800; font-size: 13px; text-transform: uppercase;
         letter-spacing: 1px; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; gap: 8px;
     }
     .btn-white:active { transform: scale(0.96); background: #e5e5e5; }
+    .btn-white:disabled { background: #333333; color: #888888; cursor: not-allowed; }
+
+    /* 4-Hour Popup Modal */
+    #activationPopup {
+        background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px);
+        z-index: 9999; opacity: 0; transition: opacity 0.4s ease;
+    }
+    #activationPopup.show { opacity: 1; }
+    .popup-content { transform: scale(0.9) translateY(20px); transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+    #activationPopup.show .popup-content { transform: scale(1) translateY(0); }
 </style>
 
-<div class="max-w-xl mx-auto space-y-6 fade-in-up pb-10 px-2 mt-4">
-
-    <!-- HEADER -->
-    <div class="flex items-center gap-4 mb-6">
-        <a href="/drive" class="h-10 w-10 bg-[#111111] rounded-full flex items-center justify-center text-white hover:bg-[#1A1A1A] transition border border-[#1C1C1E]">
-            <i class="fa-solid fa-chevron-left text-sm"></i>
-        </a>
-        <div>
-            <h2 class="text-xl font-bold text-white tracking-wide leading-none">Checkout</h2>
-            <p class="text-[10px] font-bold uppercase tracking-widest text-[#666] mt-1">Complete your order</p>
-        </div>
-    </div>
-
-    <!-- ORDER SUMMARY CARD -->
-    <div class="bg-[#0A0A0A] p-6 rounded-[24px] border border-[#1C1C1E] relative overflow-hidden">
-        <i class="fa-solid fa-receipt absolute right-4 top-1/2 transform -translate-y-1/2 text-7xl opacity-[0.03] pointer-events-none rotate-12"></i>
-
-        <div class="flex items-start gap-4 mb-5 relative z-10">
-            <div class="h-14 w-14 rounded-[16px] bg-[#111111] border border-[#222222] flex items-center justify-center text-white font-black text-lg flex-shrink-0">
-                {{ pack.operator[:2] | upper }}
-            </div>
-            <div class="flex-grow">
-                <h3 class="font-black text-white text-lg leading-tight mb-1">{{ pack.title }}</h3>
-                <div class="flex flex-wrap items-center gap-2 mt-1.5">
-                    <span class="bg-[#1C1C1E] text-[#888888] px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider">{{ pack.operator }}</span>
-                    <span class="bg-[#1C1C1E] text-[#888888] px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider flex items-center gap-1"><i class="fa-regular fa-clock"></i> {{ pack.validity }}</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="bg-[#111111] rounded-[16px] p-4 border border-[#222222] flex items-center justify-between relative z-10">
-            <div>
-                <p class="text-[9px] font-black uppercase tracking-[0.1em] text-[#666666] mb-0.5">Total Payable</p>
-                <div class="flex items-baseline gap-2">
-                    <span class="text-2xl font-black text-white font-mono tracking-tight leading-none">৳{{ pack.offer_price }}</span>
-                    <span class="text-xs text-[#555] font-bold line-through">৳{{ pack.regular_price }}</span>
-                </div>
-            </div>
-            <div class="bg-white text-black px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest text-right">
-                <span class="block text-[8px] opacity-70 mb-0.5">You Save</span>
-                {{ pack.commission }}
-            </div>
-        </div>
-    </div>
-
-    <!-- CHECKOUT FORM -->
-    <form id="driveBuyForm" method="POST" class="bg-[#0A0A0A] p-6 rounded-[24px] border border-[#1C1C1E] space-y-6" onsubmit="return preventDoubleSubmit()">
+<!-- ==========================================
+     1. POPUP NOTIFICATION (Auto Loads)
+========================================== -->
+<div id="activationPopup" class="fixed inset-0 hidden items-center justify-center px-4">
+    <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closePopup()"></div>
+    
+    <div class="popup-content bg-[#111111] border border-[#222222] rounded-3xl p-8 w-full max-w-sm relative z-10 shadow-2xl text-center">
+        <button onclick="closePopup()" class="absolute top-4 right-4 h-8 w-8 bg-[#1C1C1E] rounded-full text-[#888] hover:text-white transition flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
         
-        <div>
-            <label class="block text-[10px] font-black text-[#666] uppercase tracking-widest mb-2 ml-1">১. অফারের নাম্বার</label>
-            <div class="input-group">
-                <input type="tel" name="mobile" required pattern="01[3-9][0-9]{8}" placeholder="017XXXXXXXX" class="dark-input font-mono tracking-widest">
-                <i class="fa-solid fa-mobile-screen input-icon"></i>
-            </div>
+        <div class="h-16 w-16 bg-white text-black rounded-2xl flex items-center justify-center text-2xl mx-auto mb-5 shadow-lg border border-white">
+            <i class="fa-solid fa-bell"></i>
         </div>
-
-        <div>
-            <label class="block text-[10px] font-black text-[#666] uppercase tracking-widest mb-3 ml-1">২. পেমেন্ট মেথড</label>
-            <div class="grid grid-cols-3 gap-3">
-                <label class="cursor-pointer relative">
-                    <input type="radio" name="method" value="bKash" class="peer sr-only" required onchange="changeNumberInfo('bKash')">
-                    <div class="payment-card p-3 flex flex-col items-center justify-center"><span class="text-xs font-black text-[#888] uppercase tracking-widest transition-colors">bKash</span></div>
-                </label>
-                <label class="cursor-pointer relative">
-                    <input type="radio" name="method" value="Nagad" class="peer sr-only" required onchange="changeNumberInfo('Nagad')">
-                    <div class="payment-card p-3 flex flex-col items-center justify-center"><span class="text-xs font-black text-[#888] uppercase tracking-widest transition-colors">Nagad</span></div>
-                </label>
-                <label class="cursor-pointer relative">
-                    <input type="radio" name="method" value="Rocket" class="peer sr-only" required onchange="changeNumberInfo('Rocket')">
-                    <div class="payment-card p-3 flex flex-col items-center justify-center"><span class="text-xs font-black text-[#888] uppercase tracking-widest transition-colors">Rocket</span></div>
-                </label>
-            </div>
-        </div>
-
-        <!-- Dynamic Official Number Box -->
-        <div id="numberInfoBox" class="hidden bg-[#111] border border-[#222] p-4 rounded-[16px] flex items-center justify-between group transition-all">
-            <div>
-                <p class="text-[9px] text-[#666] font-bold uppercase tracking-[0.1em] mb-1">Send Money To <span id="methodLabel" class="text-white"></span></p>
-                <p class="text-xl font-black text-white font-mono tracking-widest select-all" id="payNumber"></p>
-            </div>
-            <button type="button" onclick="copyAdminNumber(this)" class="h-10 w-10 bg-[#1C1C1E] border border-[#333] rounded-xl text-[#888] hover:text-white transition active:scale-95 flex items-center justify-center flex-shrink-0">
-                <i class="fa-regular fa-copy text-sm"></i>
+        
+        <h2 class="text-xl font-black text-white mb-2">নোটিশ দেখুন!</h2>
+        <p class="text-[13px] text-[#AAAAAA] font-medium leading-relaxed mb-8">
+            আপনার একাউন্টটি ব্যবহার করার জন্য অবশ্যই অ্যাক্টিভ (Verify) করতে হবে। কিছু না বুঝলে আমাদের সাপোর্টে মেসেজ দিন।
+        </p>
+        
+        <div class="space-y-3">
+            <a href="https://t.me/Pay_lix" target="_blank" class="block w-full bg-white text-black py-4 rounded-xl font-bold text-xs uppercase tracking-widest active:scale-95 transition shadow-md">
+                <i class="fa-brands fa-telegram mr-1.5"></i> সাপোর্টে মেসেজ দিন
+            </a>
+            <button onclick="closePopup()" class="block w-full bg-[#1C1C1E] border border-[#333] text-white py-4 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-[#222] active:scale-95 transition">
+                একাউন্ট অ্যাক্টিভ করুন
             </button>
         </div>
+    </div>
+</div>
 
-        <div class="grid sm:grid-cols-2 gap-5 mt-4">
-            <div>
-                <label class="block text-[10px] font-black text-[#666] uppercase tracking-widest mb-2 ml-1">৩. সেন্ডার নাম্বার</label>
-                <div class="input-group">
-                    <input type="tel" name="sender" required pattern="01[3-9][0-9]{8}" placeholder="Sender No" class="dark-input font-mono tracking-widest">
-                    <i class="fa-solid fa-phone input-icon"></i>
-                </div>
+<!-- ==========================================
+     MAIN PAGE CONTENT
+========================================== -->
+<div class="max-w-xl mx-auto space-y-6 fade-in-up pb-10 px-2 mt-4">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-8 px-2">
+        <a href="/dashboard" class="h-10 w-10 bg-[#111111] rounded-full flex items-center justify-center text-white hover:bg-[#1A1A1A] transition border border-[#1C1C1E]">
+            <i class="fa-solid fa-chevron-left text-sm"></i>
+        </a>
+        <h2 class="text-xs font-black text-[#666666] uppercase tracking-[0.3em]">Account Activation</h2>
+        <div class="w-10"></div> 
+    </div>
+
+    <!-- PENDING STATE UI -->
+    {% if request_data and request_data.status == 'pending' %}
+        <div class="bg-[#0A0A0A] border border-[#1C1C1E] p-8 rounded-[32px] text-center shadow-2xl relative overflow-hidden">
+            <div class="h-20 w-20 bg-[#111111] border border-[#222222] text-white rounded-[20px] flex items-center justify-center text-3xl mx-auto mb-6 shadow-sm">
+                <i class="fa-solid fa-shield-halved"></i>
             </div>
-            <div>
-                <label class="block text-[10px] font-black text-[#666] uppercase tracking-widest mb-2 ml-1">৪. TrxID</label>
-                <div class="input-group">
-                    <input type="text" name="trx_id" required placeholder="8X7H9F..." class="dark-input font-mono uppercase tracking-[0.15em]">
-                    <i class="fa-solid fa-hashtag input-icon"></i>
+            <h2 class="text-xl font-black text-white mb-2">রিভিউ চলছে</h2>
+            <p class="text-xs text-[#888888] font-medium leading-relaxed mb-6">
+                আপনার রিকোয়েস্টটি অ্যাডমিন প্যানেলে রিভিউ অবস্থায় আছে। তথ্য সঠিক থাকলে খুব শীঘ্রই আপনার একাউন্ট অ্যাক্টিভ হয়ে যাবে।
+            </p>
+            <div class="bg-[#111111] border border-[#222222] p-4 rounded-[16px] flex items-center justify-between">
+                <span class="text-[10px] text-[#666] font-bold uppercase tracking-widest">Status</span>
+                <span class="text-[10px] font-black uppercase tracking-widest bg-white text-black px-3 py-1.5 rounded flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-circle-notch fa-spin"></i> Pending
+                </span>
+            </div>
+        </div>
+
+    <!-- ACTIVATION FORM UI -->
+    {% else %}
+        <!-- Lock Banner -->
+        <div class="bg-gradient-to-br from-[#111111] to-[#000000] border border-[#1C1C1E] p-8 rounded-[32px] text-center shadow-2xl relative overflow-hidden mb-6">
+            <i class="fa-solid fa-lock absolute right-4 top-1/2 transform -translate-y-1/2 text-8xl opacity-[0.02] pointer-events-none rotate-12"></i>
+            <div class="relative z-10">
+                <div class="h-16 w-16 bg-white text-black rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4 shadow-lg">
+                    <i class="fa-solid fa-shield-check"></i>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-black mb-2 tracking-tight">একাউন্ট ভেরিফাই করুন</h2>
+                <p class="text-[#888] text-xs font-medium leading-relaxed max-w-sm mx-auto mb-5">
+                    PayLix-এ কাজ শুরু করতে এবং পেমেন্ট নিতে আপনার একাউন্টটি অ্যাক্টিভ (Verify) করা বাধ্যতামূলক।
+                </p>
+                <div class="inline-flex items-center gap-3 bg-[#111] px-5 py-2.5 rounded-[16px] border border-[#222] shadow-sm">
+                    <span class="text-[9px] text-[#666] font-bold uppercase tracking-widest">এককালীন ফি:</span>
+                    <span class="text-lg font-black text-white font-mono tracking-tight">৳ ৪০</span>
                 </div>
             </div>
         </div>
 
-        <button type="submit" id="submitBtn" class="btn-white mt-4">
-            <span>Place Order</span> <i class="fa-solid fa-check"></i>
-        </button>
-    </form>
+        <!-- Payment Info & Form -->
+        <div class="bg-[#0A0A0A] p-6 sm:p-8 rounded-[28px] border border-[#1C1C1E]">
+            <h3 class="font-bold text-white text-sm mb-4 uppercase tracking-widest flex items-center gap-2">
+                <i class="fa-solid fa-paper-plane text-[#888]"></i> পেমেন্ট নির্দেশনা
+            </h3>
+
+            <form method="POST" action="/activate/submit" class="space-y-6" onsubmit="return showLoading(this)">
+                
+                <div>
+                    <label class="block text-[10px] font-bold text-[#666] uppercase tracking-widest mb-3 ml-1">১. পেমেন্ট মেথড</label>
+                    <div class="grid grid-cols-3 gap-3">
+                        <label class="cursor-pointer relative">
+                            <input type="radio" name="method" value="bKash" class="peer sr-only" required onchange="changeNumberInfo('bKash')">
+                            <div class="payment-card p-3 flex flex-col items-center justify-center"><span class="text-xs font-black text-[#888] uppercase tracking-widest transition-colors">bKash</span></div>
+                        </label>
+                        <label class="cursor-pointer relative">
+                            <input type="radio" name="method" value="Nagad" class="peer sr-only" required onchange="changeNumberInfo('Nagad')">
+                            <div class="payment-card p-3 flex flex-col items-center justify-center"><span class="text-xs font-black text-[#888] uppercase tracking-widest transition-colors">Nagad</span></div>
+                        </label>
+                        <label class="cursor-pointer relative">
+                            <input type="radio" name="method" value="Rocket" class="peer sr-only" required onchange="changeNumberInfo('Rocket')">
+                            <div class="payment-card p-3 flex flex-col items-center justify-center"><span class="text-xs font-black text-[#888] uppercase tracking-widest transition-colors">Rocket</span></div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Dynamic Official Number Box -->
+                <div id="numberInfoBox" class="hidden bg-[#111] border border-[#222] p-4 rounded-[16px] flex items-center justify-between group transition-all">
+                    <div>
+                        <p class="text-[9px] text-[#666] font-bold uppercase tracking-[0.1em] mb-1">Send Money To <span id="methodLabel" class="text-white"></span></p>
+                        <p class="text-xl font-black text-white font-mono tracking-widest select-all" id="payNumber"></p>
+                    </div>
+                    <button type="button" onclick="copyAdminNumber(this)" class="h-10 w-10 bg-[#1C1C1E] border border-[#333] rounded-xl text-[#888] hover:text-white transition active:scale-95 flex items-center justify-center flex-shrink-0">
+                        <i class="fa-regular fa-copy text-sm"></i>
+                    </button>
+                </div>
+                
+                <p class="text-xs text-[#888] font-medium leading-relaxed bg-[#111] p-3 rounded-xl border border-[#222] mb-6">
+                    <i class="fa-solid fa-circle-info text-white mr-1"></i> উপরের নম্বরে <b>৪০ টাকা</b> Send Money করুন এবং নিচের ফর্মে তথ্য দিয়ে রিকোয়েস্ট পাঠান।
+                </p>
+
+                <div class="grid sm:grid-cols-2 gap-5 mt-4">
+                    <div>
+                        <label class="block text-[10px] font-black text-[#666] uppercase tracking-widest mb-2 ml-1">২. সেন্ডার নাম্বার</label>
+                        <div class="input-group">
+                            <input type="tel" name="sender_number" required pattern="01[3-9][0-9]{8}" placeholder="Sender No" class="dark-input font-mono tracking-widest">
+                            <i class="fa-solid fa-phone input-icon"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black text-[#666] uppercase tracking-widest mb-2 ml-1">৩. TrxID</label>
+                        <div class="input-group">
+                            <input type="text" name="trx_id" required placeholder="8X7H9F..." class="dark-input font-mono uppercase tracking-[0.15em]">
+                            <i class="fa-solid fa-hashtag input-icon"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" id="submitBtn" class="btn-white mt-4">
+                    <span>ভেরিফাই করুন</span> <i class="fa-solid fa-shield-check"></i>
+                </button>
+            </form>
+        </div>
+    {% endif %}
 
     <div class="text-center opacity-40 pb-4 pt-2">
         <p class="text-[9px] font-mono font-bold text-[#888] tracking-widest uppercase flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-lock text-[8px]"></i> End-to-End Encrypted Checkout
+            <i class="fa-solid fa-lock text-[8px]"></i> Secured Validation Gateway
         </p>
     </div>
 
 </div>
 
+<!-- Scripts -->
 <script>
+    // Smart Method Switcher Logic
     function changeNumberInfo(method) {
         const infoBox = document.getElementById("numberInfoBox");
         const methodLabel = document.getElementById("methodLabel");
@@ -170,6 +229,7 @@
         infoBox.classList.remove("hidden");
     }
 
+    // Copy Official Number
     function copyAdminNumber(btn) {
         const num = document.getElementById("payNumber").innerText;
         navigator.clipboard.writeText(num).then(() => {
@@ -183,8 +243,28 @@
         });
     }
 
-    function preventDoubleSubmit() {
-        const form = document.getElementById('driveBuyForm');
+    // Show Popup automatically when page loads
+    document.addEventListener("DOMContentLoaded", () => {
+        {% if not request_data or request_data.status != 'pending' %}
+            setTimeout(() => {
+                const popup = document.getElementById('activationPopup');
+                popup.classList.remove('hidden');
+                popup.classList.add('flex');
+                setTimeout(() => popup.classList.add('show'), 10);
+            }, 500);
+        {% endif %}
+    });
+
+    function closePopup() {
+        const popup = document.getElementById('activationPopup');
+        popup.classList.remove('show');
+        setTimeout(() => {
+            popup.classList.add('hidden');
+            popup.classList.remove('flex');
+        }, 400);
+    }
+
+    function showLoading(form) {
         if (form.checkValidity()) {
             const btn = document.getElementById('submitBtn');
             btn.disabled = true;
